@@ -7,10 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [1.2.0] - 2026-11-17
+## [1.2.0] - 2026-12-05
 
 ### Changed
 
+- ﻿Add Keep a Changelog and generate it from commits on release. (#25)
 - Create GitHub releases with gh changelog notes from release scripts. (#24)
 - Push release version tags to origin after ensuring them. (#23)
 - Create annotated version tag on real releases when missing. (#22)
@@ -31,3 +32,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Add local release packaging and Forever publish script (#6)
 - Merge pull request #1 from GauteR/feature/macro-category-filter
 - Ignore local code review reports under reports/.
+
+
