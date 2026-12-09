@@ -143,6 +143,7 @@ See `Data/WARRIOR.lua` (`warrior_charge_intercept`) for a fuller example.
 | [`docs/CURSEFORGE.md`](docs/CURSEFORGE.md) | User-facing CurseForge / Wago description (when published) |
 | [`docs/MACROS.md`](docs/MACROS.md) | Forever-first common macros (general + all classes) |
 | [`docs/forever-offgcd-research.md`](docs/forever-offgcd-research.md) | Off-GCD stacking research for Forever |
+| [`docs/GLOSSARY.md`](docs/GLOSSARY.md) | Addon-specific terms (templates, `{IF:…}`, Maintain, off-GCD, limits) |
 
 ## Local Forever install (dev)
 
