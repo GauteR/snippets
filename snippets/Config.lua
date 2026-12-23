@@ -12,7 +12,7 @@ Snippets.Config = {
   MAX_NAME_LENGTH = 16,
   ADDON_NAME = "Snippets",
   -- Shown in Options when TOC ## Version: @project-version@ is not packaged yet.
-  VERSION = "1.2.0",
+  VERSION = "1.2.1",
   SLASH_COMMAND = "/snippets",
   -- Active list filter on login: "pve" or "pvp".
   DEFAULT_FILTER = "pve",
