@@ -107,7 +107,7 @@ Related: [`README.md`](../README.md), [`MACROS.md`](MACROS.md), [`forever-offgcd
 | --- | --- |
 | **Maintain** | Checkbox. Opts the created macro into automatic re-sync from its raw template. The body is overwritten on purpose via `EditMacro`. |
 | **Maintained entry** | Record in `SnippetsDB.maintained[macroName]`: `snippetId`, `classFile`, `perCharacter`. |
-| **`SnippetsDB`** | Per-character SavedVariables table (`## SavedVariablesPerCharacter`). Holds only the Maintain opt-in list, not templates. Forever may not load it after a cold start. |
+| **`SnippetsDB`** | Per-character SavedVariables table (`## SavedVariablesPerCharacter`). Holds only the Maintain opt-in list, not templates. |
 | **Re-sync triggers** | `PLAYER_LOGIN`, `SPELLS_CHANGED` (throttled to 0.5 s) and `PLAYER_REGEN_ENABLED` when a pass was deferred. |
 | **`_maintainPending`** | Flag set when a maintain pass is deferred by combat or throttling. |
 | **Stale entry** | A maintained entry whose macro name no longer exists. It is removed during maintain. |

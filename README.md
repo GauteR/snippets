@@ -1,79 +1,67 @@
 # Snippets
 
-Class-filtered macro snippet templates for **World of Warcraft: Forever**.
+Ready-made macros for your class in **World of Warcraft: Forever**. Open the browser, pick a macro, and click **Create Macro** to add it to your macro list.
 
-Open a browser with `/snippets`, pick a template for your current class, and click **Create Macro** to add it to the Blizzard macro list.
+## What it does
 
-| | |
-| --- | --- |
-| Interface | `16001` (Forever / build line 1.60.x) |
-| Slash command | `/snippets` |
-| Language | English (UI, docs, and data) |
-| Version | From git tag via `@project-version@` in TOC (see [`docs/RELEASE.md`](docs/RELEASE.md)) |
-
-## Features
-
-- UI strings live in `Locale/enUS.lua` (`Snippets:T("KEY")`)
-- Options → AddOns → Snippets panel (version, help text, open button)
-- Template database of macro snippets, one data file per class
-- List filtered automatically to the logged-in character’s class (`UnitClass`)
-- PvE / PvP filter buttons (`general` snippets appear in both)
-- Race conditionals in template bodies (`{IF:…}`) expanded from `UnitRace`
-- Preview pane shows the expanded macro (editable before create)
-- Hover a list row to see the snippet `note` as a tooltip description
-- Bodies always get `#showtooltip` with the primary `/cast` spell (bare `#showtooltip` for `/castsequence`)
-- High off-GCD `/cast` lines are omitted until the spell is known (`IsSpellKnown`)
-- **Maintain** checkbox: re-sync from the raw template on login / `SPELLS_CHANGED` (disabled if preview was edited)
-- **Create Macro** uses `CreateMacro` with the `?` icon (character macros by default)
-- Options → AddOns → Snippets panel (icon, version, help text, open button)
-- Feature flags (`ENABLED`, `MAINTAIN_ENABLED`) to disable UI or maintain without removing the addon
-- Pure Lua unit tests for the snippet registry helpers
+- Shows a list of macro templates for the class you are playing. Other classes' macros stay hidden.
+- Lets you switch between **PvE** and **PvP** macros. General macros show up in both.
+- Fills in race-specific lines for you. A Dwarf gets Stoneform, a Gnome gets Escape Artist, and so on.
+- Shows a preview you can edit before you create the macro. Hover a row in the list to read a short description.
+- Leaves out off-GCD spells you have not learned yet, and adds `#showtooltip` so the action button shows the right icon.
+- Can keep a macro up to date for you (**Maintain**): when you log in or learn a new spell, the macro is rebuilt from its template.
 
 ## Install
 
-1. Copy the `snippets` folder into your Forever AddOns directory, for example:
+1. Copy the `snippets` folder into `World of Warcraft\_forever_\Interface\AddOns\`.
+2. Restart the game, or log out and back in. Use `/reload` if you are only updating.
+3. Turn on **Snippets** in the AddOns list on the character screen if it is off.
 
-   `World of Warcraft\_forever_\Interface\AddOns\snippets`
+There are no other addons to install.
 
-2. Restart the client, or log out and back in.
-3. Enable **Snippets** on the character addon list if it is disabled.
-4. Type `/snippets` in chat.
+## Using it
 
-## Usage
+| Command | What it does |
+| --- | --- |
+| `/snippets` | Opens or closes the Snippets window. |
 
-1. Log in on the character you want macros for.
-2. Run `/snippets`.
-3. Choose **PvE** or **PvP** (general templates stay visible in both).
-4. Select a snippet in the list (hover a row to read its description tooltip).
-5. Check the **Preview** pane — `{IF:…}` blocks are already expanded for your race (you can still edit).
-6. Optionally enable **Maintain** — only available while the preview matches the expanded template (no manual edits). Maintained macros re-sync from the template on login and when spells change; that overwrites the macro body on purpose.
-7. Click **Create Macro** — without Maintain the preview text is the source (then run through the same expand/filter/`#showtooltip` pipeline); with Maintain the raw template is the source.
+You can also open it from **Options → AddOns → Snippets**. That page shows the addon version, a short help text and an **Open Snippets** button.
 
-The new macro appears in the Blizzard macro UI (opened automatically on create, character tab when `PER_CHARACTER` is on). Creation is blocked while in combat. If a name is already taken, a numeric suffix is added (`Charge`, `Charge 2`, …). Names are limited to 16 characters; bodies to 255 characters (newlines count).
+In the window:
 
-Close the Snippets window with the frame’s X or Escape (`UISpecialFrames`).
+1. Pick **PvE** or **PvP**.
+2. Click a macro in the list. The **Preview** shows the macro as it will be created for your race.
+3. Change the preview text if you like.
+4. Tick **Maintain** if you want the addon to keep this macro in sync with its template. This only works while the preview is unchanged. A maintained macro is rewritten on login and when your spells change, so do not edit it by hand.
+5. Click **Create Macro**. The Blizzard macro window opens with your new macro selected.
 
-## Configuration
+Good to know:
 
-Edit [`snippets/Config.lua`](snippets/Config.lua):
+- You cannot create macros in combat. Maintained macros that need an update wait until combat ends.
+- If a macro with the same name already exists, the new one gets a number (`Charge`, `Charge 2`, ...).
+- Macro names can be 16 characters long; longer names are cut. Macro text can be 255 characters (line breaks count); a longer macro is not created.
+- Close the window with the X button or Escape.
 
-| Setting | Default | Meaning |
+## Settings
+
+Change these in `snippets/Config.lua`, then `/reload`.
+
+| Setting | Default | What it does |
 | --- | --- | --- |
-| `ENABLED` | `true` | Feature flag. `false` disables slash command and UI. |
-| `MAINTAIN_ENABLED` | `true` | Feature flag for Maintain checkbox and template re-sync. |
-| `PER_CHARACTER` | `true` | `true` = character macros; `false` = general account macros. |
-| `MAX_BODY_LENGTH` | `255` | Client macro body limit. |
-| `MAX_NAME_LENGTH` | `16` | Client macro name limit. |
-| `ADDON_NAME` | `"Snippets"` | Display name used by the addon. |
-| `VERSION` | `"1.2.0"` | Options panel version when TOC `@project-version@` is not packaged yet. |
-| `SLASH_COMMAND` | `"/snippets"` | Documented slash command (registration is in `Core.lua`). |
-| `DEFAULT_FILTER` | `"pve"` | Initial list filter: `"pve"` or `"pvp"`. |
+| `ENABLED` | `true` | Set to `false` to turn off the window and the slash command. |
+| `MAINTAIN_ENABLED` | `true` | Set to `false` to grey out **Maintain** and stop re-syncing macros. |
+| `PER_CHARACTER` | `true` | `true` creates character macros; `false` creates general (account) macros. |
+| `DEFAULT_FILTER` | `"pve"` | The filter the window starts with: `"pve"` or `"pvp"`. |
+| `SLASH_COMMAND` | `"/snippets"` | The chat command that opens the window. |
+| `MAX_BODY_LENGTH` | `255` | Longest macro text the game allows. |
+| `MAX_NAME_LENGTH` | `16` | Longest macro name the game allows. |
+| `VERSION` | `"1.2.0"` | Version shown on the Options page before the addon is packaged. |
 
-After changing config or data files, reload with `/reload`.
+The list of maintained macros is saved per character (`SnippetsDB`). If a maintained macro is deleted, it drops off the list.
 
-## Adding or editing snippets
+## Adding your own macros
 
-Edit files under [`snippets/Data/`](snippets/Data/). Each class file registers templates:
+Templates live in one Lua file per class under `snippets/Data/`. A template looks like this:
 
 ```lua
 Snippets.DB:Register("MAGE", {
@@ -85,39 +73,16 @@ Snippets.DB:Register("MAGE", {
 })
 ```
 
-| Field | Required | Description |
+| Field | Required | What it is |
 | --- | --- | --- |
-| `id` | yes | Unique within that class file. |
-| `name` | recommended | Macro name shown in the list and used for `CreateMacro`. |
-| `icon` | no | Icon token (defaults to `INV_Misc_QuestionMark`). |
-| `body` | yes | Macro text. Empty bodies cannot be created. |
-| `category` | no | `general` (default), `pve`, or `pvp`. `general` is shown under both filters. |
-| `note` | no | Author note shown as a tooltip when hovering the snippet in the list. |
+| `id` | yes | Unique name within the class file. |
+| `name` | recommended | The macro name in the list and in your macro window. |
+| `icon` | no | Icon name, kept with the template. Created macros always get the question-mark icon so the button follows `#showtooltip`. |
+| `body` | yes | The macro text. Use `[[ ... ]]` or `\n` for several lines. |
+| `category` | no | `general` (default, shown in both lists), `pve` or `pvp`. |
+| `note` | no | Description shown when you hover the row. |
 
-### Multiline macros
-
-Use a Lua long string or escaped newlines:
-
-```lua
-body = [[
-/stopcasting
-/cast Counterspell
-]]
-
--- or:
-body = "/stopattack\n/cast Feign Death"
-```
-
-Examples ship in `Data/MAGE.lua` (long string) and `Data/HUNTER.lua` (`\n`).
-
-### Classes included
-
-`Data/GENERAL.lua` registers shared trinket/racial templates onto every class. Per-class files: `WARRIOR`, `PALADIN`, `HUNTER`, `ROGUE`, `PRIEST`, `SHAMAN`, `MAGE`, `WARLOCK`, `DRUID` — Forever essentials from [`docs/MACROS.md`](docs/MACROS.md). Shared helpers live in `Data/SHARED.lua` (trinkets + racial burst including Night Elf **Elune's Light**). Curing/dispel templates: Druid Cure Key, Mage Remove Lesser Curse, Shaman Cure Poison/Disease, Priest Cure/Abolish Disease; Paladin uses existing Cleanse. Castsequence openers (DoTs, Mark/Sting, Vigil/Shock, …) are listed under Cast sequences in [`docs/MACROS.md`](docs/MACROS.md).
-
-
-### Race conditionals (`{IF:…}`)
-
-Embed race-specific lines inside any class template. Tokens match `UnitRace` file values (`Scourge` = Undead):
+To add a line only for some races, use `{IF:...}`:
 
 ```lua
 body = [[
@@ -126,26 +91,19 @@ body = [[
 ]]
 ```
 
-- On a Dwarf this becomes `/cast Charge` + `/cast Stoneform`.
-- On a race with no matching branch, the whole `{IF:…}` block is removed.
-- Use `\n` inside a branch value for an extra line break.
-- Preview and **Create Macro** both expand against the current character race.
+On a Dwarf this becomes `/cast Charge` plus `/cast Stoneform`. If your race is not listed, the whole `{IF:...}` block is removed. Race names follow the game's internal names (`Scourge` is Undead). See [`docs/GLOSSARY.md`](docs/GLOSSARY.md) for the terms and [`docs/MACROS.md`](docs/MACROS.md) for the macros that ship.
 
-See `Data/WARRIOR.lua` (`warrior_charge_intercept`) for a fuller example.
+## Development
 
-## Documentation
+Run the tests from the repo root (needs `lua` on your PATH):
 
-| Doc | Contents |
-| --- | --- |
-| [`docs/INSTALL.md`](docs/INSTALL.md) | Short install guide |
-| [`docs/RELEASE.md`](docs/RELEASE.md) | Local packager / GitHub Release (`gh`) / CurseForge–Wago |
-| [`CHANGELOG.md`](CHANGELOG.md) | Keep a Changelog (CurseForge webhook + release notes) |
-| [`docs/CURSEFORGE.md`](docs/CURSEFORGE.md) | User-facing CurseForge / Wago description (when published) |
-| [`docs/MACROS.md`](docs/MACROS.md) | Forever-first common macros (general + all classes) |
-| [`docs/forever-offgcd-research.md`](docs/forever-offgcd-research.md) | Off-GCD stacking research for Forever |
-| [`docs/GLOSSARY.md`](docs/GLOSSARY.md) | Addon-specific terms (templates, `{IF:…}`, Maintain, off-GCD, limits) |
+```bash
+for f in tests/test_*.lua; do lua "$f"; done
+```
 
-## Local Forever install (dev)
+That runs `tests/test_snippet_db.lua`, `tests/test_release_meta.lua` and `tests/test_changelog_meta.lua`.
+
+Copy the addon into your local Forever install, then `/reload` in game:
 
 ```powershell
 .\scripts\publish-local.ps1
@@ -155,90 +113,20 @@ See `Data/WARRIOR.lua` (`warrior_charge_intercept`) for a fuller example.
 ./scripts/publish-local.sh
 ```
 
-Copies `snippets/` into your Forever `Interface\AddOns` folder (auto-detects common Forever paths when present). Override with `-Destination` / `--destination`, `SNIPPETS_FOREVER_ADDONS`, or `scripts/forever-addons.path`. Then `/reload` in-game.
+The script finds common Forever paths. Override it with `-Destination` / `--destination`, the `SNIPPETS_FOREVER_ADDONS` environment variable, or `scripts/forever-addons.path`.
 
-## Release (local)
+The version comes from `@project-version@` in the TOC when packaged, and from `Config.VERSION` before that. Releases: see [`docs/RELEASE.md`](docs/RELEASE.md).
 
-```powershell
-.\scripts\release.ps1 -DryRun
-```
-
-```bash
-./scripts/release.sh --dry-run
-```
-
-Requires bash (Git Bash on Windows) and `lua` on PATH. See [`docs/RELEASE.md`](docs/RELEASE.md). Add `X-Curse-Project-ID` / `X-Wago-ID` to the TOC only when those projects exist.
-
-## Project layout
-
-```
-snippets/                 # Addon folder (copy this to Interface/AddOns)
-  snippets.toc
-  Config.lua
-  SnippetDB.lua
-  Core.lua
-  UI/Window.lua
-  Locale/enUS.lua         # UI strings (English)
-  UI/Options.lua          # Options → AddOns → Snippets
-  Data/SHARED.lua         # Racial IF fragments + High off-GCD burst helpers
-  Data/GENERAL.lua        # Shared templates registered for every class
-  Data/*.lua              # Per-class Forever essentials (may include {IF:...})
-
-
-.pkgmeta                  # BigWigs packager ignore / package-as
-.release/release.sh       # Pinned BigWigs packager (v2.7.0)
-scripts/release.ps1       # Tests + package + tag/gh release (+ optional CF/Wago) — Windows
-scripts/release.sh        # Same as release.ps1 — bash / Git Bash / macOS / Linux
-scripts/release_meta.lua  # Tag/zip naming helpers (tested)
-scripts/publish-local.ps1 # Copy addon into local Forever AddOns
-scripts/publish-local.sh  # Same as publish-local.ps1 — bash
-docs/INSTALL.md           # Short install guide
-CHANGELOG.md              # Keep a Changelog (CurseForge webhook)
-docs/RELEASE.md           # Release instructions
-tests/test_snippet_db.lua # Unit tests (no WoW client required)
-.luarc.json               # LuaLS WoW globals
-README.md
-```
-
-## Forever-specific notes
-
-- Snippet templates stay in Lua files. **Maintain** uses per-character SavedVariables (`SnippetsDB`) for the opt-in list; Forever may not load SV after a cold start — re-create with Maintain or re-seed after login if the list is empty. Stale entries are removed when the macro slot is missing.
-- Macros created with **Create Macro** do persist across client restarts.
-- `## Interface: 16001` matches the Forever client; do not treat this as Classic Era `115xx` tooling.
-- Forever lacks Retail specializations the same way Retail does; class filtering uses class file tokens only, not spec.
-- Race conditionals use `UnitRace` file tokens (`Human`, `Orc`, `Scourge`, …).
-
-## Editor (LuaLS)
-
-[`.luarc.json`](.luarc.json) whitelists WoW client globals (`CreateFrame`, `DEFAULT_CHAT_FRAME`, `CreateMacro`, …) so the language server does not report false “undefined global” warnings. Reload the Lua language server (or the editor window) after cloning if warnings linger.
-
-Existence checks on methods must use `.` (e.g. `Snippets.IsMaintainEnabled`), not `:`. A bare `Snippets:IsMaintainEnabled and …` is a parse error (`function arguments expected near 'and'`) because `:` always starts a method call.
-
-## Tests
-
-Requires a local Lua interpreter (5.1+ / 5.4 is fine). From the repository root:
-
-```bash
-lua tests/test_snippet_db.lua
-```
-
-Coverage includes class filtering, PvE/PvP category filtering, unique macro names (including the 16-character limit), body clamping to 255 characters, multiline bodies, and `{IF:…}` race expansion.
-
-## QA checklist
-
-- [ ] Addon loads on Forever (`Interface` 16001).
-- [ ] `/snippets` opens the window when `ENABLED = true`.
-- [ ] List matches the current character class.
-- [ ] PvE filter shows `general` + `pve`; PvP filter shows `general` + `pvp`.
-- [ ] Preview expands `{IF:…}` for the current race and drops unmatched branches.
-- [ ] Preview shows single-line and multiline bodies.
-- [ ] Hovering a list row with a `note` shows a description tooltip; empty notes show no tooltip.
-- [ ] **Create Macro** creates a usable character macro and opens the Blizzard macro UI (character tab when configured).
-- [ ] Snippets window has no bottom Close button; X / Escape still close it.
-- [ ] Creating the same snippet twice gets a unique name suffix.
-- [ ] In combat, creation fails with a clear status message.
-- [ ] `ENABLED = false` disables slash/UI after `/reload`.
-- [ ] Options → AddOns → Snippets shows name, version, help text, and Open Snippets.
+| Doc | Contents |
+| --- | --- |
+| [`docs/INSTALL.md`](docs/INSTALL.md) | Short install guide |
+| [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md) | Project layout, editor setup, QA checklist |
+| [`docs/RELEASE.md`](docs/RELEASE.md) | Packaging and releasing |
+| [`docs/MACROS.md`](docs/MACROS.md) | The Forever macros that ship, by class |
+| [`docs/forever-offgcd-research.md`](docs/forever-offgcd-research.md) | Off-GCD research for Forever |
+| [`docs/GLOSSARY.md`](docs/GLOSSARY.md) | Terms used in this addon |
+| [`docs/CURSEFORGE.md`](docs/CURSEFORGE.md) | CurseForge / Wago description |
+| [`CHANGELOG.md`](CHANGELOG.md) | Changes per version |
 
 ## License
 
